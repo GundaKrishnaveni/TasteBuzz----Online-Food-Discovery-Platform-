@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TasteBuzz – Restaurant</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: #f9f9f9;
+    }
+    header, footer {
+      background: #111;
+      color: #fff;
+      padding: 1rem 2rem;
+      text-align: center;
+    }
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    nav h1 {
+      font-size: 2rem;
+    }
+    nav button {
+      background: #ff4d4d;
+      color: #fff;
+      border: none;
+      padding: 0.5rem 1rem;
+      cursor: pointer;
+      border-radius: 6px;
+    }
+    .menu {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      padding: 2rem;
+    }
+    
+    .item {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      overflow: hidden;
+      transition: transform 0.3s;
+    }
+    .item:hover {
+      transform: translateY(-5px);
+    }
+    .item img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+    }
+    .item .info {
+      padding: 1rem;
+    }
+    .info h3 {
+      margin: 0;
+      font-size: 1.2rem;
+    }
+    .info button {
+      margin-top: 0.5rem;
+      background: #007bff;
+      color: white;
+      border: none;
+      padding: 0.5rem;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .info button:hover {
+      background: #0056b3;
+    }
+    .cart-btn {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: green;
+      color: white;
+      padding: 1rem;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(0,0,0,0.3);
+    }
+    .cart-count {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      background: red;
+      color: white;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      text-align: center;
+      font-size: 0.8rem;
+      line-height: 20px;
+    }
+    .popup, .login-modal {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .popup-content, .login-content {
+      background: white;
+      padding: 2rem;
+      border-radius: 10px;
+      max-width: 400px;
+      width: 100%;
+      animation: scaleIn 0.3s ease;
+    }
+    @keyframes scaleIn {
+      from { transform: scale(0.8); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .login-content input {
+      width: 100%;
+      padding: 0.5rem;
+      margin: 0.5rem 0;
+    }
+    .login-content button {
+      width: 100%;
+      background: #28a745;
+      padding: 0.7rem;
+      border: none;
+      color: white;
+      border-radius: 5px;
+      font-size: 1rem;
+    }
+    footer {
+      margin-top: 2rem;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav>
+      <h1>TasteBuzz 🍽️</h1>
+      <button onclick="document.querySelector('.login-modal').style.display='flex'">Login / Signup</button>
+    </nav>
+  </header>
+
+  <section class="menu" id="menu-section">
+  </section>
+
+  <button class="cart-btn" onclick="placeOrder()">
+    🛒
+    <span class="cart-count" id="cart-count">0</span>
+  </button>
+
+  <!-- Popup Modal -->
+  <div class="popup" id="popup">
+    <div class="popup-content">
+      <h2 id="food-title"></h2>
+      <p id="food-desc"></p>
+      <button onclick="addToCart()">Add to Cart</button>
+      <button onclick="closePopup()">Close</button>
+    </div>
+  </div>
+
+  <!-- Login Modal -->
+  <div class="login-modal" onclick="this.style.display='none'">
+    <div class="login-content" onclick="event.stopPropagation()">
+      <h2>Login / Signup</h2>
+      <input type="text" placeholder="Email" />
+      <input type="password" placeholder="Password" />
+      <button>Continue</button>
+    </div>
+  </div>
+
+  <footer>
+    <p>&copy; 2025 TasteBuzz Restaurant. Designed with ❤️</p>
+    <p>Address: 123 Foodie Street, Flavor City | Call: +91 98765 43210</p>
+  </footer>
+
+  <script>
+    const menuData = [
+      { title: "Margherita Pizza", desc: "Classic pizza with mozzarella & basil.", img: "margharita.jpg" },
+      { title: "Veg Burger", desc: "Crispy patty with cheese and fresh veggies.", img: "vegburger.jpg" },
+      { title: "Pasta Alfredo", desc: "Creamy white sauce pasta with herbs.", img: "pasta.jpg" },
+      { title: "Tandoori Chicken", desc: "Grilled spicy chicken with Indian spices.", img: "tandoori.png" },
+      { title: "Paneer Tikka", desc: "Spiced cottage cheese grilled on skewers.", img: "paneertikka.jpg" },
+      { title: "Masala Dosa", desc: "South Indian rice pancake with stuffing.", img: "masaladosa.jpg" },
+      { title: "Chicken Biryani", desc: "Fragrant rice with juicy chicken and spices.", img: "chickenbiryani.jpg" },
+      { title: "Falooda", desc: "Chilled dessert with vermicelli & ice cream.", img: "falooda.jpg" },
+      { title: "Ice Cream Sundae", desc: "Scoops of delight with toppings.", img: "icecreamsundae.jpeg" },
+      { title: "French Fries", desc: "Crispy golden potato fries.", img: "frenchfriesz.jpeg" },
+      { title: "Chocolate Brownie", desc: "Fudgy rich chocolate dessert.", img: "chocolatebrownie.webp" },
+      { title: "Spring Rolls", desc: "Crispy veg rolls with spicy filling.", img: "springrolls.webp" },
+      { title: "Gulab Jamun", desc: "Sweet balls soaked in sugar syrup.", img: "jamun.jpg" },
+      { title: "Cold Coffee", desc: "Chilled refreshing coffee.", img: "coldcoffee.webp" },
+      { title: "Lemon Mojito", desc: "Tangy, minty, lemony cooler.", img: "mojito.jpeg" }
+    ];
+
+    let selectedItem = null;
+    let cart = [];
+
+    const menuSection = document.getElementById("menu-section");
+    menuData.forEach((item, index) => {
+      const div = document.createElement("div");
+      div.className = "item";
+      div.innerHTML = `
+        <img src="${item.img}" />
+        <div class="info">
+          <h3>${item.title}</h3>
+          <button onclick="showPopup(${index})">View Details</button>
+        </div>`;
+      menuSection.appendChild(div);
+    });
+
+    function showPopup(index) {
+      selectedItem = index;
+      document.getElementById("food-title").innerText = menuData[index].title;
+      document.getElementById("food-desc").innerText = menuData[index].desc;
+      document.getElementById("popup").style.display = "flex";
+    }
+
+    function closePopup() {
+      document.getElementById("popup").style.display = "none";
+    }
+
+    function addToCart() {
+      cart.push(menuData[selectedItem].title);
+      document.getElementById("cart-count").innerText = cart.length;
+      closePopup();
+    }
+
+    function placeOrder() {
+      if (cart.length === 0) return alert("Your cart is empty!");
+      const msg = encodeURIComponent("Hello, I want to order:\n- " + cart.join("\n- "));
+      window.open(`https://wa.me/916281993712?text=${msg}`, "_blank");
+    }
+  </script>
+</body>
+</html>
